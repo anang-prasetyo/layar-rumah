@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layar Rumah (Preview)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigasi -->
+  <header class="nav" id="nav">
+    <span class="nav-left"><a class="brand" href="#" id="brand">Layar Rumah</a><span class="preview-tag">Preview</span></span>
+    <div class="nav-right">
+      <label class="search" id="searchBox" hidden>
+        <span class="icon" data-icon="search"></span>
+        <input id="search" type="search" placeholder="Cari judul, sutradara, pemeran" autocomplete="off" aria-label="Cari film">
+      </label>
+      <button class="btn-ghost" id="btnMeta" type="button" hidden>Update metadata</button>
+      <button class="icon-btn" id="btnSettings" type="button" data-icon="gear" aria-label="Pengaturan metadata" hidden></button>
+      <button class="btn-ghost" id="changeFolder" type="button" hidden>Ganti folder</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Layar awal: pilih folder -->
+    <section class="empty" id="empty">
+      <h1>Putar film dari HDD eksternal</h1>
+      <p>Pilih folder tempat film disimpan. Tidak ada yang diunggah, semua file dibaca langsung dari disk.</p>
+      <div class="empty-actions">
+        <button class="btn-primary" id="pickFolder" type="button">Pilih folder film</button>
+        <button class="btn-ghost" id="reopenFolder" type="button" hidden>Buka lagi “<span id="lastName"></span>”</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <p class="hint">Format yang umum bisa diputar: MP4 (H.264/AAC), WebM, dan MKV tertentu. Subtitle .srt/.vtt dengan nama sama dengan filmnya akan terbaca otomatis. Gambar poster dengan nama sama (mis. <code>Film.jpg</code>) atau <code>poster.jpg</code> akan dipakai sebagai sampul.</p>
+      <input type="file" id="folderInput" webkitdirectory multiple hidden>
+    </section>
+
+    <!-- Perpustakaan -->
+    <section id="library" hidden>
+      <div class="hero" id="hero"></div>
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="Jenis">
+          <button class="chip" type="button" data-kind="all">Semua</button>
+          <button class="chip" type="button" data-kind="movie">Film</button>
+          <button class="chip" type="button" data-kind="series">Serial</button>
+        </div>
+        <label class="sort">Urutkan <select id="sort"></select></label>
+      </div>
+      <div id="rows"></div>
+      <footer class="credit">Ini versi preview: semua judul, sinopsis, dan video adalah contoh fiktif. Versi asli membaca film dari HDD kamu dan mengambil metadata dari TMDB.</footer>
+    </section>
+
+    <!-- Hasil pencarian -->
+    <section class="results" id="results" hidden>
+      <h2 id="resultsTitle"></h2>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <!-- Lembar detail film -->
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+  </div>
+
+  <!-- Pemutar -->
+  <div class="player" id="player" hidden>
+    <video id="video" playsinline></video>
+
+    <div class="p-top">
+      <button class="icon-btn" id="btnClose" type="button" data-icon="back" aria-label="Kembali"></button>
+      <span class="p-title" id="playerTitle"></span>
+    </div>
+
+    <div class="subs" id="subs"></div>
+    <div class="flash" id="flash"></div>
+
+    <div class="menu" id="ccMenu" hidden></div>
+    <aside class="playlist" id="playlist" aria-label="Daftar putar" hidden></aside>
+    <div class="up-next" id="upNext" hidden>
+      <p id="upNextText"></p>
+      <button class="btn-primary" id="upNextPlay" type="button">Putar sekarang</button>
+      <button class="btn-ghost" id="upNextCancel" type="button">Batal</button>
+    </div>
+
+    <div class="p-error" id="playerError" hidden>
+      <p id="playerErrorText"></p>
+      <button class="btn-primary" id="errClose" type="button">Kembali ke daftar film</button>
+    </div>
+
+    <div class="p-bottom">
+      <input class="seek" id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Posisi film">
+      <div class="controls">
+        <button class="icon-btn" id="btnPrev" type="button" data-icon="prev" aria-label="Sebelumnya" title="Sebelumnya (P)" hidden></button>
+        <button class="icon-btn" id="btnPlay" type="button" data-icon="play" aria-label="Putar / jeda"></button>
+        <button class="icon-btn" id="btnNext" type="button" data-icon="next" aria-label="Berikutnya" title="Berikutnya (N)" hidden></button>
+        <button class="icon-btn" id="btnBack10" type="button" data-icon="back10" aria-label="Mundur 10 detik"></button>
+        <button class="icon-btn" id="btnFwd10" type="button" data-icon="fwd10" aria-label="Maju 10 detik"></button>
+        <button class="icon-btn" id="btnMute" type="button" data-icon="volume" aria-label="Bisukan"></button>
+        <input class="vol" id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+        <span class="time" id="time">0:00 / 0:00</span>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="btnList" type="button" data-icon="list" aria-label="Daftar putar" title="Daftar putar" hidden></button>
+        <button class="icon-btn" id="btnCC" type="button" data-icon="cc" aria-label="Subtitle" title="Subtitle (C)"></button>
+        <button class="chip" id="btnSpeed" type="button" aria-label="Kecepatan">1×</button>
+        <button class="icon-btn" id="btnFull" type="button" data-icon="full" aria-label="Layar penuh"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="mkv.js"></script>
+  <script src="subs.js"></script>
+  <script src="series.js"></script>
+  <script src="demo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
